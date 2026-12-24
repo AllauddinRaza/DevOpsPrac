@@ -1,0 +1,13 @@
+services:
+  devops-hub:
+    build: .
+    image: devops-mastery-hub:1.0.0
+    container_name: devops-mastery-hub
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp

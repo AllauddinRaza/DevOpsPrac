@@ -1,0 +1,23 @@
+services:
+  ubuntu-devops-os:
+    build: .
+    image: ghcr.io/${GITHUB_USER:-allauddin}/devops-ubuntu-os:latest
+    container_name: ubuntu-devops-os
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=${TZ:-Europe/Lisbon}
+      - TITLE=Allauddin Raza — Ubuntu DevOps OS
+      - CUSTOM_USER=${CUSTOM_USER:-allauddin}
+      - PASSWORD=${PASSWORD:?Set PASSWORD in .env before starting!}
+    volumes:
+      - ./webtop_config:/config
+      # Optional: uncomment ONLY on a trusted private host to control host Docker
+      # - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "3000:3000" # HTTP Web Desktop (use behind Cloudflare Tunnel/HTTPS in production!)
+      - "3001:3001" # HTTPS Web Desktop (self-signed cert)
+    shm_size: "1gb"
+    restart: unless-stopped

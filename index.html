@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevOps Mastery 12-Week Hub — Roman Urdu + Portugal & EU Prep</title>
+  <meta name="description" content="All-in-one 12-week interactive DevOps academy: simulated terminal, config fixer, quizzes, production incidents, Roman Urdu AI mentor, Portugal/EU CV & visa hub, and DigitalPlat FreeDomain setup." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Login Gate Overlay -->
+  <div class="login-gate" id="loginGate">
+    <div class="login-card">
+      <div class="brand" style="justify-content:center;margin-bottom:14px;">
+        <div class="brand-logo">&gt;_</div>
+        <div style="text-align:left;">
+          <div class="brand-name">Allauddin Raza</div>
+          <div class="brand-sub">12-Week DevOps Hub • PT/EU</div>
+        </div>
+      </div>
+      <h2 style="margin:0 0 6px;font-size:20px;font-weight:800;text-align:center;">Sign In to Your DevOps Hub</h2>
+      <p style="margin:0 0 18px;font-size:12.5px;color:var(--text-dim);text-align:center;">Apna username aur password enter karein dashboard open karne ke liye.</p>
+      <form id="loginForm" class="stack" style="gap:12px;">
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px;">Username</label>
+          <input type="text" id="loginUser" placeholder="Allauddin Raza" autocomplete="username" required style="width:100%;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px;">Password</label>
+          <div style="display:flex;gap:6px;">
+            <input type="password" id="loginPass" placeholder="••••••••••" autocomplete="current-password" required style="flex:1;" />
+            <button type="button" class="btn sm" id="togglePassVis" title="Show/Hide Password">👁</button>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-dim);cursor:pointer;">
+          <input type="checkbox" id="loginRemember" checked style="width:15px;height:15px;accent-color:var(--green);" />
+          <span>Keep me signed in on this device</span>
+        </label>
+        <div id="loginError" class="hidden" style="color:var(--red);background:var(--red-soft);padding:8px 10px;border-radius:8px;font-size:12.5px;font-weight:600;text-align:center;"></div>
+        <button type="submit" class="btn primary" style="width:100%;padding:11px;">Unlock DevOps Hub →</button>
+      </form>
+      <p style="margin:14px 0 0;font-size:11px;color:var(--text-faint);text-align:center;line-height:1.45;">
+        ⚠ Note: Static frontend lock casual browsing ke liye hai. Public domain pe real protection ke liye <strong>Cloudflare Access (Zero Trust)</strong> enable karein.
+      </p>
+    </div>
+  </div>
+
+  <div class="app-shell hidden" id="appShell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">&gt;_</div>
+        <div>
+          <div class="brand-name" id="brandNameDisplay">DevOpsHub</div>
+          <div class="brand-sub">12-Week Mastery • PT/EU</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-ico">◈</span><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="roadmap">
+          <span class="nav-ico">☰</span><span>12-Week Roadmap</span>
+          <span class="nav-pill" id="navRoadmapCount">0/84</span>
+        </button>
+        <button class="nav-item" data-view="labs">
+          <span class="nav-ico">$_</span><span>Practice Lab</span>
+          <span class="nav-pill accent">LIVE</span>
+        </button>
+        <button class="nav-item" data-view="ubuntu">
+          <span class="nav-ico">🐧</span><span>Online Ubuntu OS</span>
+          <span class="nav-pill green">OS</span>
+        </button>
+        <button class="nav-item" data-view="studio">
+          <span class="nav-ico">☁</span><span>Cloud &amp; CI/CD Studio</span>
+          <span class="nav-pill accent">SIM</span>
+        </button>
+        <button class="nav-item" data-view="projects">
+          <span class="nav-ico">▤</span><span>Daily Projects (W5+)</span>
+          <span class="nav-pill" id="navProjCount">0/56</span>
+        </button>
+        <button class="nav-item" data-view="certs">
+          <span class="nav-ico">★</span><span>Certifications</span>
+        </button>
+        <button class="nav-item" data-view="arena">
+          <span class="nav-ico">⚡</span><span>Quiz &amp; Incidents</span>
+        </button>
+        <button class="nav-item" data-view="mentor">
+          <span class="nav-ico">✦</span><span>Roman Urdu Mentor</span>
+          <span class="nav-pill green">AI</span>
+        </button>
+        <button class="nav-item" data-view="portugal">
+          <span class="nav-ico">✈</span><span>Career &amp; Freelance</span>
+        </button>
+        <button class="nav-item" data-view="domain">
+          <span class="nav-ico">◎</span><span>FreeDomain Setup</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-ico">⚙</span><span>Settings &amp; Backup</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="level-row">
+          <span class="level-tag" id="sidebarLevel">Lvl 1 • Rookie</span>
+          <span class="xp-val" id="sidebarXP">0 XP</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="sidebarXpBar" style="width:0%"></div></div>
+        <div class="sidebar-meta">
+          <span id="sidebarStreak">🔥 0 day streak</span>
+          <span id="sidebarDomain">yourname.qzz.io</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="menuToggle" aria-label="Toggle Menu">☰</button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <p class="page-sub" id="pageSub">Aapka all-in-one 12-week DevOps command center — koi aur site kholne ki zaroorat nahi.</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="btn ghost sm" id="startTutorialBtn" title="How to use this website (Roman Urdu Guide)">? Tutorial</button>
+          <button class="btn ghost sm" id="quickMentorBtn">✦ Ask Roman Urdu</button>
+          <button class="btn sm danger" id="logoutBtn" title="Lock & Sign Out">Lock</button>
+          <button class="icon-btn" id="themeToggle" title="Switch Dark / Light Theme">◐</button>
+        </div>
+      </header>
+
+      <main class="content" id="content">
+        <!-- VIEW: DASHBOARD -->
+        <section class="view active" id="view-dashboard"></section>
+        <!-- VIEW: ROADMAP -->
+        <section class="view" id="view-roadmap"></section>
+        <!-- VIEW: LABS (Terminal + Config Fixer) -->
+        <section class="view" id="view-labs"></section>
+        <!-- VIEW: ONLINE UBUNTU OS -->
+        <section class="view" id="view-ubuntu"></section>
+        <!-- VIEW: CLOUD & CI/CD STUDIO -->
+        <section class="view" id="view-studio"></section>
+        <!-- VIEW: DAILY PROJECTS (WEEK 5-12) -->
+        <section class="view" id="view-projects"></section>
+        <!-- VIEW: CERTIFICATIONS -->
+        <section class="view" id="view-certs"></section>
+        <!-- VIEW: QUIZ & INCIDENTS -->
+        <section class="view" id="view-arena"></section>
+        <!-- VIEW: ROMAN URDU MENTOR -->
+        <section class="view" id="view-mentor"></section>
+        <!-- VIEW: PORTUGAL & EU CAREER HUB -->
+        <section class="view" id="view-portugal"></section>
+        <!-- VIEW: FREEDOMAIN SETUP WIZARD -->
+        <section class="view" id="view-domain"></section>
+        <!-- VIEW: SETTINGS -->
+        <section class="view" id="view-settings"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Day Detail Modal -->
+  <div class="modal-backdrop hidden" id="dayModalBackdrop">
+    <div class="modal" id="dayModal"></div>
+  </div>
+
+  <!-- Floating Quick Roman Urdu Mentor Drawer -->
+  <div class="drawer-backdrop hidden" id="mentorDrawerBackdrop"></div>
+  <aside class="mentor-drawer hidden" id="mentorDrawer">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title">✦ Quick Roman Urdu Mentor</div>
+        <div class="drawer-sub" id="drawerModeBadge">Offline Instant KB Active</div>
+      </div>
+      <button class="icon-btn" id="closeDrawerBtn">✕</button>
+    </div>
+    <div class="drawer-chips" id="drawerQuickChips">
+      <button class="chip" data-q="Docker kya hota hai?">Docker kya hai?</button>
+      <button class="chip" data-q="CrashLoopBackOff kaise fix karein?">CrashLoopBackOff</button>
+      <button class="chip" data-q="502 bad gateway error">502 Error</button>
+      <button class="chip" data-q="Portugal visa aur EU CV">Portugal Visa/CV</button>
+      <button class="chip" data-q="Terraform state lock error">TF State Lock</button>
+    </div>
+    <div class="drawer-messages" id="drawerMessages"></div>
+    <form class="drawer-input-row" id="drawerForm">
+      <input type="text" id="drawerInput" placeholder="Apna sawal Roman Urdu mein likho..." autocomplete="off" />
+      <button class="btn primary sm" type="submit">Pocho</button>
+    </form>
+  </aside>
+
+  <!-- Interactive Guided Tutorial Popup -->
+  <div class="tour-card hidden" id="tourCard" role="dialog" aria-label="Website Tutorial"></div>
+
+  <!-- Full-Screen Ubuntu Desktop Mode Overlay -->
+  <div class="ubuntu-desktop hidden" id="ubuntuDesktop"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- Data & App Scripts -->
+  <script src="data/labs.js"></script>
+  <script src="data/quizzes.js"></script>
+  <script src="data/mentor-kb.js"></script>
+  <script src="data/portugal-career.js"></script>
+  <script src="data/projects.js"></script>
+  <script src="data/curriculum.js"></script>
+  <script src="js/terminal.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

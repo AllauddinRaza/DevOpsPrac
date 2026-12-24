@@ -1,0 +1,40 @@
+name: Build & Push Full Ubuntu DevOps OS Image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ubuntu-os/**"
+      - ".github/workflows/build-ubuntu-os.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-os-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Lowercase repository owner for image tag
+        id: meta
+        run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push custom Ubuntu XFCE DevOps OS image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./ubuntu-os
+          push: true
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/devops-ubuntu-os:latest
+            ghcr.io/${{ steps.meta.outputs.owner }}/devops-ubuntu-os:${{ github.sha }}

@@ -1,0 +1,5 @@
+.env
+ubuntu-os/.env
+ubuntu-os/webtop_config/
+*.log
+.DS_Store
