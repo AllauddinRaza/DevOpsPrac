@@ -30,6 +30,7 @@ jobs:
           test -f js/app.js
           test -f js/terminal.js
           test -f data/projects.js
+          test -f data/languages.js
           test -f data/curriculum.js
           test -f ubuntu-os/Dockerfile
           test -f .devcontainer/devcontainer.json

@@ -28,6 +28,7 @@
     notes: {},           // { day: "text" }
     quizAnswers: {},     // { quizId: selectedIdx }
     mockRatings: {},     // { mockId: "confident" | "practice" }
+    langLearned: [],     // [sentenceId, ...]
     incidentProgress: {},// { incId: { stepIdx, done } }
     cvChecked: [],
     freelanceLeads: [
@@ -75,6 +76,9 @@
   let activeSysNode = "cloudflare";
   let finopsState = { nodes: 2, tier: "b1s", storageGb: 50, db: false, env: "dev" };
   let dualClockHandle = null;
+  let langFilter = { cat: "all", search: "", page: 1, rate: 0.92, status: "all" };
+  let langAutoPlaying = false;
+  let langAutoTimer = null;
   let termHistory = [];
   let termHistIdx = -1;
   let terminalLines = [
@@ -232,6 +236,7 @@
     certs: ["Certifications & Job Launch", "AZ-900, Terraform Associate, AZ-104, CKA, AZ-400 prep tracker + Week-1 job launch checklist."],
     arena: ["Quiz & Production Incident Arena", "MCQs aur real SEV-1/SEV-2 incidents solve karo instant Roman Urdu explanation ke sath."],
     mentor: ["Roman Urdu DevOps Mentor", "Apna koi bhi sawal poocho — Linux se Portugal Visa tak har cheez ka clear Roman Urdu jawab."],
+    languages: ["English & European Portuguese (2,000 Sentences)", "Portugal daily life, DevOps office, AIMA/NIF, interviews & freelance calls — Roman Urdu translation + live audio!"],
     portugal: ["Portugal Jobs & Global Freelance", "Portugal/EU job & visa hub + duniya bhar ki companies ko part-time DevOps services dene ka complete kit!"],
     domain: ["DigitalPlat FreeDomain Setup", "Free .qzz.io / .dpdns.org domain ko Cloudflare aur $0 hosting se connect karo."],
     settings: ["Settings & JSON Backup", "Apna naam, free domain, cloud track, optional Gemini API key aur progress backup manage karo."]
@@ -247,6 +252,7 @@
     document.getElementById("sidebar").classList.remove("open");
     if (view !== "arena" && mockInterval) { clearInterval(mockInterval); mockInterval = null; }
     if (view !== "arena" && window.speechSynthesis) { window.speechSynthesis.cancel(); }
+    if (view !== "languages") stopLangAutoPlay();
     if (view !== "dashboard" && dualClockHandle) { clearInterval(dualClockHandle); dualClockHandle = null; }
     window.scrollTo({ top: 0, behavior: "instant" });
     renderView(view);
@@ -262,6 +268,7 @@
     else if (view === "certs") renderCerts();
     else if (view === "arena") renderArena();
     else if (view === "mentor") renderMentor();
+    else if (view === "languages") renderLanguages();
     else if (view === "portugal") renderPortugal();
     else if (view === "domain") renderDomain();
     else if (view === "settings") renderSettings();
@@ -2058,6 +2065,182 @@ GitHub Repo -> Code -> Codespaces -> New Codespace</div>
         renderIncidents();
       };
     });
+  }
+
+  // ---------- ENGLISH + EUROPEAN PORTUGUESE (2,000 SENTENCES + AUDIO) ----------
+  function speakText(text, langCode, rate = 0.92) {
+    if (!("speechSynthesis" in window)) {
+      toast("Aapka browser audio speech support nahi karta.");
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices() || [];
+      const exact = voices.find((v) => v.lang.toLowerCase() === langCode.toLowerCase());
+      const prefix = voices.find((v) => v.lang.toLowerCase().startsWith(langCode.slice(0, 2).toLowerCase()));
+      if (exact) u.voice = exact;
+      else if (prefix) u.voice = prefix;
+      u.lang = langCode;
+      u.rate = rate;
+      u.onend = () => resolve();
+      u.onerror = () => resolve();
+      window.speechSynthesis.speak(u);
+    });
+  }
+
+  function stopLangAutoPlay() {
+    langAutoPlaying = false;
+    if (langAutoTimer) { clearTimeout(langAutoTimer); langAutoTimer = null; }
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  }
+
+  function renderLanguages() {
+    const all = D.languages || [];
+    const learned = state.langLearned || [];
+    const cats = ["all", ...new Set(all.map((s) => s.cat))];
+    const q = langFilter.search.toLowerCase().trim();
+    const filtered = all.filter((s) => {
+      if (langFilter.cat !== "all" && s.cat !== langFilter.cat) return false;
+      const isDone = learned.includes(s.id);
+      if (langFilter.status === "learned" && !isDone) return false;
+      if (langFilter.status === "pending" && isDone) return false;
+      if (q && !(s.pt + " " + s.en + " " + s.ru + " " + s.cat).toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const perPage = 25;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+    if (langFilter.page > totalPages) langFilter.page = totalPages;
+    const start = (langFilter.page - 1) * perPage;
+    const slice = filtered.slice(start, start + perPage);
+
+    document.getElementById("view-languages").innerHTML = `
+      <div class="stack">
+        <div class="card" style="background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(239,68,68,0.08),var(--bg-card));border-color:var(--border-strong);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h3 class="card-title" style="font-size:18px;margin:0 0 4px;">🇵🇹 Portugal (pt-PT) + English Daily Practice — ${all.length} Sentences!</h3>
+              <p class="card-sub" style="margin:0;">Har sentence pe <strong>🔊 EN</strong> aur <strong>🔊 PT</strong> audio + Roman Urdu meaning! <em>(Tip: OS settings mein Portuguese-Portugal voice install karne se aur natural accent milega.)</em></p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span class="badge green">${learned.length}/${all.length} Learned</span>
+              <button class="btn sm ${langFilter.rate < 0.85 ? "primary" : ""}" id="langSlowBtn">${langFilter.rate < 0.85 ? "🐢 0.72x Slow" : "⚡ 0.92x Normal"}</button>
+              <button class="btn sm ${langAutoPlaying ? "danger" : "primary"}" id="langAutoBtn">${langAutoPlaying ? "■ Stop Auto-Play" : "▶ Shadow 10 (EN→PT)"}</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          ${cats.map((c) => `<button class="chip ${langFilter.cat === c ? "active" : ""}" data-lcat="${esc(c)}">${c === "all" ? `All (${all.length})` : esc(c)}</button>`).join("")}
+        </div>
+
+        <div class="filter-row">
+          <button class="chip ${langFilter.status === "all" ? "active" : ""}" data-lstat="all">All</button>
+          <button class="chip ${langFilter.status === "pending" ? "active" : ""}" data-lstat="pending">To Learn</button>
+          <button class="chip ${langFilter.status === "learned" ? "active" : ""}" data-lstat="learned">Learned (${learned.length})</button>
+          <input type="text" id="langSearchInput" placeholder="Search Portuguese, English, ya Roman Urdu..." value="${esc(langFilter.search)}" style="margin-left:auto;min-width:240px;" />
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text-dim);">
+            <span>Showing ${filtered.length ? start + 1 : 0}–${Math.min(start + perPage, filtered.length)} of <strong>${filtered.length}</strong> sentences</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="btn sm" id="langPrevBtn" ${langFilter.page <= 1 ? "disabled" : ""}>← Prev</button>
+              <span style="font-family:var(--font-mono);">Page ${langFilter.page}/${totalPages}</span>
+              <button class="btn sm" id="langNextBtn" ${langFilter.page >= totalPages ? "disabled" : ""}>Next →</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th style="width:42px;">Done</th><th>🇵🇹 Portuguese (Portugal)</th><th>🇬🇧 English</th><th>Roman Urdu</th><th style="width:155px;">Audio</th></tr></thead>
+              <tbody>
+                ${slice.map((s) => {
+                  const ok = learned.includes(s.id);
+                  return `
+                    <tr id="lang-row-${s.id}" style="${ok ? "background:rgba(52,211,153,0.06);" : ""}">
+                      <td><input type="checkbox" data-lang-done="${s.id}" ${ok ? "checked" : ""} style="width:16px;height:16px;accent-color:var(--green);cursor:pointer;" /></td>
+                      <td>
+                        <div style="font-weight:700;font-size:13.5px;color:var(--cyan);">${esc(s.pt)}</div>
+                        <span class="badge" style="margin-top:4px;font-size:10px;">${esc(s.cat)}</span>
+                      </td>
+                      <td style="font-size:13px;">${esc(s.en)}</td>
+                      <td style="font-size:12.5px;color:var(--text-dim);">${esc(s.ru)}</td>
+                      <td>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                          <button class="btn sm ghost lang-speak-en" data-txt="${esc(s.en)}">🔊 EN</button>
+                          <button class="btn sm primary lang-speak-pt" data-txt="${esc(s.pt)}">🔊 PT</button>
+                        </div>
+                      </td>
+                    </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+
+    document.querySelectorAll("[data-lcat]").forEach((b) => {
+      b.onclick = () => { stopLangAutoPlay(); langFilter.cat = b.dataset.lcat; langFilter.page = 1; renderLanguages(); };
+    });
+    document.querySelectorAll("[data-lstat]").forEach((b) => {
+      b.onclick = () => { stopLangAutoPlay(); langFilter.status = b.dataset.lstat; langFilter.page = 1; renderLanguages(); };
+    });
+    document.getElementById("langSearchInput").oninput = (e) => {
+      stopLangAutoPlay();
+      langFilter.search = e.target.value;
+      langFilter.page = 1;
+      renderLanguages();
+      const inp = document.getElementById("langSearchInput");
+      inp.focus();
+      inp.setSelectionRange(inp.value.length, inp.value.length);
+    };
+    document.getElementById("langSlowBtn").onclick = () => {
+      langFilter.rate = langFilter.rate < 0.85 ? 0.92 : 0.72;
+      renderLanguages();
+    };
+    document.getElementById("langPrevBtn").onclick = () => { stopLangAutoPlay(); langFilter.page = Math.max(1, langFilter.page - 1); renderLanguages(); window.scrollTo({ top: 0 }); };
+    document.getElementById("langNextBtn").onclick = () => { stopLangAutoPlay(); langFilter.page = Math.min(totalPages, langFilter.page + 1); renderLanguages(); window.scrollTo({ top: 0 }); };
+    document.querySelectorAll(".lang-speak-en").forEach((b) => {
+      b.onclick = () => { stopLangAutoPlay(); speakText(b.dataset.txt, "en-US", langFilter.rate); };
+    });
+    document.querySelectorAll(".lang-speak-pt").forEach((b) => {
+      b.onclick = () => { stopLangAutoPlay(); speakText(b.dataset.txt, "pt-PT", langFilter.rate); };
+    });
+    document.querySelectorAll("[data-lang-done]").forEach((cb) => {
+      cb.onchange = () => {
+        const id = Number(cb.dataset.langDone);
+        state.langLearned = state.langLearned || [];
+        if (cb.checked && !state.langLearned.includes(id)) {
+          state.langLearned.push(id);
+          touchStreak();
+        } else if (!cb.checked) {
+          state.langLearned = state.langLearned.filter((x) => x !== id);
+        }
+        saveState();
+        renderLanguages();
+      };
+    });
+    document.getElementById("langAutoBtn").onclick = async () => {
+      if (langAutoPlaying) { stopLangAutoPlay(); renderLanguages(); return; }
+      const batch = slice.slice(0, 10);
+      if (!batch.length) return;
+      langAutoPlaying = true;
+      renderLanguages();
+      for (const s of batch) {
+        if (!langAutoPlaying) break;
+        const row = document.getElementById(`lang-row-${s.id}`);
+        if (row) { row.style.outline = "2px solid var(--amber)"; row.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        await speakText(s.en, "en-US", langFilter.rate);
+        if (!langAutoPlaying) break;
+        await speakText(s.pt, "pt-PT", langFilter.rate);
+        if (!langAutoPlaying) break;
+        await speakText(s.pt, "pt-PT", Math.max(0.7, langFilter.rate - 0.1));
+        if (row) row.style.outline = "none";
+      }
+      langAutoPlaying = false;
+      if (currentView === "languages") renderLanguages();
+    };
   }
 
   // ---------- ROMAN URDU MENTOR (FULL + DRAWER) ----------
