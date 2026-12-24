@@ -561,6 +561,24 @@ cv.${esc(dom)}        → EU/Portugal Resume Link</div>
           <p style="margin:0;font-size:13px;line-height:1.55;">${formatRichText(d.interviewQA)}</p>
         </div>
 
+        ${d.resources ? `
+        <div class="card" style="padding:14px;border-color:rgba(56,189,248,0.35);">
+          <div class="card-title" style="font-size:13.5px;color:var(--cyan);">🎥 Best 3 YouTube Links (Hindi/Urdu + Global) &amp; Official Guide</div>
+          <div class="stack" style="gap:7px;margin-top:8px;">
+            ${d.resources.map((r) => `
+              <a href="${esc(r.url)}" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;border:1px solid var(--border);background:var(--bg-input);color:var(--text);text-decoration:none;font-size:12.5px;">
+                <span><span class="badge ${r.lang.includes("Global") ? "violet" : "amber"}" style="margin-right:7px;">${esc(r.lang)}</span><strong>${esc(r.channel)}</strong> — ${esc(r.label)}</span>
+                <span style="color:var(--cyan);font-weight:700;white-space:nowrap;">Watch ↗</span>
+              </a>`).join("")}
+            ${d.officialDoc ? `
+              <a href="${esc(d.officialDoc.url)}" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;border:1px solid rgba(52,211,153,0.35);background:var(--green-soft);color:var(--text);text-decoration:none;font-size:12.5px;">
+                <span><span class="badge green" style="margin-right:7px;">Official Docs</span><strong>${esc(d.officialDoc.label)}</strong></span>
+                <span style="color:var(--green);font-weight:700;white-space:nowrap;">Read Guide ↗</span>
+              </a>` : ""}
+          </div>
+          <div style="font-size:11px;color:var(--text-faint);margin-top:7px;">Direct topic-matched YouTube searches (zero dead links!) + official vendor documentation.</div>
+        </div>` : ""}
+
         <div class="card" style="padding:14px;">
           <div class="card-title" style="font-size:13.5px;">📝 Personal Notes (Auto-Saved)</div>
           <textarea id="dayNoteInput" rows="3" placeholder="Aaj kya seekha ya kya doubt aaya..." style="width:100%;">${esc(note)}</textarea>

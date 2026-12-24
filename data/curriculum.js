@@ -127,19 +127,59 @@ const rawDays = [
   [12,84,"GRADUATION DAY: Expert Habit Loop Activated!","Launch","60 min",200,"12 WEEKS COMPLETE! Aaj se daily routine: 1h labs/system design + 5 tailored EU/Portugal applications + weekly LinkedIn build-in-public!","JSON backup download karo, certificate card screenshot lo, aur momentum jaari rakho!","Status: 12-Week DevOps Mastery Complete! 🚀","Next 30 days goal: First interviews + offer negotiation + real prod impact!",null,null,"q16"]
 ];
 
-window.DEVOPS_DATA.curriculum = rawDays.map((d) => ({
-  week: d[0],
-  day: d[1],
-  title: d[2],
-  topic: d[3],
-  duration: d[4],
-  xp: d[5],
-  lesson: d[6],
-  practice: d[7],
-  command: d[8],
-  interviewQA: d[9],
-  terminalId: d[10],
-  configId: d[11],
-  quizId: d[12],
-  linkedinPost: `Day ${d[1]}/84 of my 12-Week DevOps Journey 🚀\n\nToday's focus (${d[3]}): ${d[2]}\n✅ Completed hands-on lab & verification\n💡 Key takeaway: ${d[9].split("->")[1]?.trim() || d[2]}\n\nBuilding in public for international & Portugal DevOps/Cloud roles.\n#DevOps #Cloud #Kubernetes #Terraform #BuildInPublic`
-}));
+const topicDocs = {
+  "Linux": ["Ubuntu Official Tutorials", "https://ubuntu.com/tutorials"],
+  "Bash": ["GNU Bash Reference Manual", "https://www.gnu.org/software/bash/manual/"],
+  "Security": ["OWASP Cheat Sheet Series", "https://cheatsheetseries.owasp.org/"],
+  "DNS/TLS": ["Cloudflare Learning Center (DNS/SSL)", "https://www.cloudflare.com/learning/dns/what-is-dns/"],
+  "Review": ["DevOps Roadmap (roadmap.sh)", "https://roadmap.sh/devops"],
+  "Git": ["Official Pro Git Book (Free)", "https://git-scm.com/book/en/v2"],
+  "Networking": ["MDN HTTP Overview & Status Codes", "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview"],
+  "Nginx": ["Nginx Official Admin Guide", "https://nginx.org/en/docs/"],
+  "YAML": ["YAML Official Spec & Docs", "https://yaml.org/"],
+  "Python": ["Official Python Tutorial", "https://docs.python.org/3/tutorial/"],
+  "Docker": ["Docker Official Get Started Guide", "https://docs.docker.com/get-started/"],
+  "CI/CD": ["GitHub Actions Official Docs", "https://docs.github.com/en/actions"],
+  "Cloud": ["Microsoft Azure Learning Docs", "https://learn.microsoft.com/en-us/azure/"],
+  "Terraform": ["HashiCorp Terraform Docs", "https://developer.hashicorp.com/terraform/docs"],
+  "K8s": ["Kubernetes Official Tutorials", "https://kubernetes.io/docs/tutorials/"],
+  "Helm": ["Helm Official Docs", "https://helm.sh/docs/"],
+  "GitOps": ["ArgoCD Official Getting Started", "https://argo-cd.readthedocs.io/en/stable/getting_started/"],
+  "SRE": ["Google SRE Book (Free Online)", "https://sre.google/sre-book/table-of-contents/"],
+  "Capstone": ["DevOps Roadmap Projects", "https://roadmap.sh/devops/projects"],
+  "Interview": ["Tech Interview Handbook", "https://www.techinterviewhandbook.org/"],
+  "Design": ["Azure Architecture Center", "https://learn.microsoft.com/en-us/azure/architecture/"],
+  "English": ["BBC Learning English (Work)", "https://www.bbc.co.uk/learningenglish/"],
+  "Career": ["Portugal AIMA Official Portal", "https://aima.gov.pt/"],
+  "Launch": ["Portugal Official Gov Portal", "https://www.gov.pt/"]
+};
+
+const ytSearch = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+
+window.DEVOPS_DATA.curriculum = rawDays.map((d) => {
+  const topic = d[3];
+  const title = d[2];
+  const doc = topicDocs[topic] || ["DevOps Roadmap (roadmap.sh)", "https://roadmap.sh/devops"];
+  return {
+    week: d[0],
+    day: d[1],
+    title,
+    topic,
+    duration: d[4],
+    xp: d[5],
+    lesson: d[6],
+    practice: d[7],
+    command: d[8],
+    interviewQA: d[9],
+    terminalId: d[10],
+    configId: d[11],
+    quizId: d[12],
+    resources: [
+      { lang: "Hindi/Urdu #1", channel: "TrainWithShubham", label: `${topic} — ${title}`, url: ytSearch(`TrainWithShubham ${topic} ${title} hindi`) },
+      { lang: "Hindi/Urdu #2", channel: "Abhishek Veeramalla", label: `${topic} Full Guide`, url: ytSearch(`Abhishek Veeramalla ${topic} hindi devops`) },
+      { lang: "Global Best (EN)", channel: "TechWorld with Nana", label: `${topic} Visual Deep Dive`, url: ytSearch(`TechWorld with Nana ${topic} tutorial`) }
+    ],
+    officialDoc: { label: doc[0], url: doc[1] },
+    linkedinPost: `Day ${d[1]}/84 of my 12-Week DevOps Journey 🚀\n\nToday's focus (${topic}): ${title}\n✅ Completed hands-on lab & verification\n💡 Key takeaway: ${d[9].split("->")[1]?.trim() || title}\n\nBuilding in public for international & Portugal DevOps/Cloud roles.\n#DevOps #Cloud #Kubernetes #Terraform #BuildInPublic`
+  };
+});
