@@ -29,6 +29,7 @@
     quizAnswers: {},     // { quizId: selectedIdx }
     mockRatings: {},     // { mockId: "confident" | "practice" }
     langLearned: [],     // [sentenceId, ...]
+    subTopicsDone: [],   // ["day-idx", ...]
     incidentProgress: {},// { incId: { stepIdx, done } }
     cvChecked: [],
     freelanceLeads: [
@@ -544,6 +545,32 @@ cv.${esc(dom)}        → EU/Portugal Resume Link</div>
           <p style="margin:0;font-size:13.5px;line-height:1.6;">${formatRichText(d.lesson)}</p>
         </div>
 
+        ${(() => {
+          const subs = D.getSubTopics ? D.getSubTopics(d) : [];
+          if (!subs.length) return "";
+          const doneSubs = state.subTopicsDone || [];
+          const subDoneCount = subs.filter((_, si) => doneSubs.includes(`${d.day}-${si}`)).length;
+          return `
+            <div class="card" style="padding:14px;border-color:rgba(167,139,250,0.38);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                <div class="card-title" style="font-size:13.5px;color:var(--violet);margin:0;">🧩 Step-by-Step Sub-Topics (Zero → Pro: Kya &amp; Kyun?)</div>
+                <span class="badge violet">${subDoneCount}/${subs.length} Understood</span>
+              </div>
+              ${subs.map(([stTitle, stDesc], si) => {
+                const key = `${d.day}-${si}`;
+                const ck = doneSubs.includes(key);
+                return `
+                  <label class="check-item" style="margin-bottom:7px;padding:9px 11px;">
+                    <input type="checkbox" data-sub-key="${key}" ${ck ? "checked" : ""} />
+                    <span>
+                      <strong style="display:block;font-size:12.8px;color:var(--text);margin-bottom:2px;">${formatRichText(stTitle)}</strong>
+                      <span style="font-size:12.2px;color:var(--text-dim);line-height:1.5;">${formatRichText(stDesc)}</span>
+                    </span>
+                  </label>`;
+              }).join("")}
+            </div>`;
+        })()}
+
         <div class="card" style="padding:14px;">
           <div class="card-title" style="font-size:13.5px;">🛠 Hands-On Practice Task</div>
           <p style="margin:0 0 10px;font-size:13px;color:var(--text-dim);">${formatRichText(d.practice)}</p>
@@ -596,6 +623,20 @@ cv.${esc(dom)}        → EU/Portugal Resume Link</div>
     document.getElementById("closeModalBtn").onclick = closeDayModal;
     document.getElementById("copyDayCmdBtn").onclick = () => copyText(d.command, "Command copied!");
     document.getElementById("copyLinkedInBtn").onclick = () => copyText(d.linkedinPost, "LinkedIn post copied!");
+    document.querySelectorAll("[data-sub-key]").forEach((cb) => {
+      cb.onchange = () => {
+        const key = cb.dataset.subKey;
+        state.subTopicsDone = state.subTopicsDone || [];
+        if (cb.checked && !state.subTopicsDone.includes(key)) {
+          state.subTopicsDone.push(key);
+          touchStreak();
+        } else if (!cb.checked) {
+          state.subTopicsDone = state.subTopicsDone.filter((x) => x !== key);
+        }
+        saveState();
+        openDayModal(d.day);
+      };
+    });
     document.getElementById("dayNoteInput").oninput = (e) => {
       state.notes[d.day] = e.target.value;
       saveState();
