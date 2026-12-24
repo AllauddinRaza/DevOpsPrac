@@ -391,7 +391,7 @@ jobs:
       - name: Build image
         run: docker build -t myapp:1.0.0 .
       - name: Scan image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: myapp:1.0.0
           severity: HIGH,CRITICAL`

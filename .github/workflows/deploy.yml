@@ -37,7 +37,7 @@ jobs:
         run: docker build -t devops-mastery-hub:ci .
 
       - name: Scan container image (HIGH/CRITICAL report)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: devops-mastery-hub:ci
           severity: HIGH,CRITICAL
