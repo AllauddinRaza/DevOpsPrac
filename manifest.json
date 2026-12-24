@@ -1,0 +1,17 @@
+{
+  "name": "Allauddin Raza — 12-Week DevOps Hub",
+  "short_name": "DevOpsHub",
+  "description": "12-Week DevOps Mastery, Live Linux/Azure/CI-CD Sandbox, Portugal & EU Prep, and Global Freelance Services.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080d17",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

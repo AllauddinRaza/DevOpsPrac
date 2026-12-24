@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Allauddin Raza — DevOps &amp; Cloud Engineer | Portfolio &amp; Services</title>
+  <meta name="description" content="Public DevOps portfolio of Allauddin Raza: Linux, Docker, GitHub Actions CI/CD, Azure, Terraform, Kubernetes, ArgoCD, and global part-time DevOps services." />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .pf-wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
+    .pf-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+    .pf-hero {
+      padding: 36px 32px;
+      border-radius: 20px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(135deg, rgba(14,165,233,0.16), rgba(16,185,129,0.12), var(--bg-card));
+      margin-bottom: 24px;
+    }
+    .pf-section { margin-top: 28px; }
+    .pf-section h2 { font-size: 20px; font-weight: 800; margin: 0 0 14px; letter-spacing: -0.02em; }
+    .pf-stack { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pf-flow {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 16px; border-radius: 12px; background: #070b14; border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 12.5px; color: #e2e8f0;
+    }
+    .pf-node { padding: 7px 12px; border-radius: 8px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: #38bdf8; font-weight: 600; }
+    .pf-arrow { color: #34d399; font-weight: 800; }
+    .pf-foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--text-dim); }
+  </style>
+</head>
+<body>
+  <div class="pf-wrap">
+    <nav class="pf-nav">
+      <div class="brand" style="padding:0;">
+        <div class="brand-logo">&gt;_</div>
+        <div>
+          <div class="brand-name">Allauddin Raza</div>
+          <div class="brand-sub">DevOps &amp; Cloud Engineer • Portugal / Remote EU</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn sm ghost" href="https://github.com/AllauddinRaza/DevOpsPrac" target="_blank" rel="noopener">GitHub Repo ↗</a>
+        <a class="btn sm primary" href="index.html">Private Hub Login →</a>
+      </div>
+    </nav>
+
+    <section class="pf-hero">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <span class="badge green">● Open to Portugal &amp; Remote EU Roles</span>
+        <span class="badge amber">● Available for Part-Time DevOps Services</span>
+      </div>
+      <h1 style="margin:0 0 12px;font-size:32px;font-weight:800;letter-spacing:-0.03em;">Automating Secure, Reliable Cloud &amp; CI/CD Platforms</h1>
+      <p style="margin:0 0 20px;font-size:15px;color:var(--text-dim);max-width:740px;line-height:1.6;">
+        Hands-on DevOps engineer focused on reproducible infrastructure, zero-downtime delivery, container security, and observability. Building in public with live GitHub Actions CI/CD, custom Ubuntu container images, Azure EU infrastructure, Terraform, and Kubernetes.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn primary" href="#services">View Part-Time Services</a>
+        <a class="btn ghost" href="#projects">Explore Live Projects</a>
+        <a class="btn" href="https://github.com/AllauddinRaza/DevOpsPrac/actions" target="_blank" rel="noopener">Live CI/CD Runs ↗</a>
+      </div>
+    </section>
+
+    <section class="pf-section">
+      <h2>Core Engineering Stack</h2>
+      <div class="pf-stack">
+        <span class="badge">Linux (Ubuntu 24.04)</span>
+        <span class="badge">Bash &amp; Python</span>
+        <span class="badge">Git &amp; GitHub Actions</span>
+        <span class="badge violet">Docker (Multi-Stage)</span>
+        <span class="badge violet">Kubernetes &amp; Helm</span>
+        <span class="badge violet">ArgoCD (GitOps)</span>
+        <span class="badge green">Microsoft Azure (EU)</span>
+        <span class="badge green">Terraform (IaC)</span>
+        <span class="badge amber">Trivy &amp; Gitleaks</span>
+        <span class="badge amber">Cloudflare DNS / TLS / WAF</span>
+        <span class="badge">Prometheus • Grafana • Loki</span>
+        <span class="badge">Nginx Reverse Proxy</span>
+      </div>
+    </section>
+
+    <section class="pf-section">
+      <h2>Production Delivery Architecture</h2>
+      <div class="pf-flow">
+        <span class="pf-node">Git Push</span><span class="pf-arrow">→</span>
+        <span class="pf-node">Validate &amp; Test</span><span class="pf-arrow">→</span>
+        <span class="pf-node">Docker Build</span><span class="pf-arrow">→</span>
+        <span class="pf-node">Trivy CVE Scan</span><span class="pf-arrow">→</span>
+        <span class="pf-node">GHCR / Pages</span><span class="pf-arrow">→</span>
+        <span class="pf-node">Cloudflare TLS</span><span class="pf-arrow">→</span>
+        <span class="pf-node">Live Monitoring</span>
+      </div>
+    </section>
+
+    <section class="pf-section" id="projects">
+      <h2>Live Featured Projects</h2>
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge green" style="margin-bottom:8px;">Live CI/CD • Trivy</span>
+          <h3 class="card-title">DevOps Mastery Hub &amp; Auto-Deploy Pipeline</h3>
+          <p class="card-sub">Automated GitHub Actions workflow running asset validation, hardened non-root Nginx Docker builds, Trivy CVE scans (<code>v0.36.0</code>), and GitHub Pages deployment in ~54 seconds.</p>
+          <a class="btn sm ghost" href="https://github.com/AllauddinRaza/DevOpsPrac" target="_blank" rel="noopener">View Source ↗</a>
+        </div>
+        <div class="card">
+          <span class="badge violet" style="margin-bottom:8px;">GHCR • Container OS</span>
+          <h3 class="card-title">Custom Browser Ubuntu XFCE DevOps OS Image</h3>
+          <p class="card-sub">Automated GHCR image (<code>linuxserver/webtop:ubuntu-xfce</code>) preloaded with Docker, Terraform, <code>kubectl</code>, Helm, Azure CLI, Trivy, Python, Git, and persistent storage.</p>
+          <a class="btn sm ghost" href="https://github.com/AllauddinRaza/DevOpsPrac/tree/main/ubuntu-os" target="_blank" rel="noopener">View Dockerfile ↗</a>
+        </div>
+        <div class="card">
+          <span class="badge amber" style="margin-bottom:8px;">Codespaces • IaC</span>
+          <h3 class="card-title">Reproducible Cloud DevContainer</h3>
+          <p class="card-sub">One-click cloud Ubuntu 24.04 engineering workstation (<code>.devcontainer/devcontainer.json</code>) with Docker-in-Docker, Azure CLI, Terraform, Kubernetes tools, and VS Code extensions.</p>
+          <a class="btn sm ghost" href="https://github.com/AllauddinRaza/DevOpsPrac/tree/main/.devcontainer" target="_blank" rel="noopener">View Config ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-section" id="services">
+      <h2>Global Part-Time DevOps Services</h2>
+      <p style="font-size:13.5px;color:var(--text-dim);margin:0 0 14px;">Fixed-scope delivery or flexible 5–10 hrs/week retainer for startups and engineering teams worldwide (remote EUR/USD).</p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="badge green" style="margin-bottom:8px;">€80 – €200 • 1 day</div>
+          <h3 class="card-title">Domain + Cloudflare SSL &amp; WAF</h3>
+          <p class="card-sub" style="margin:0;">DNS migration, HTTPS/HSTS, redirects, basic WAF security rules, and uptime verification.</p>
+        </div>
+        <div class="card">
+          <div class="badge" style="margin-bottom:8px;">€150 – €350 • 2–3 days</div>
+          <h3 class="card-title">Dockerize &amp; Harden Any App</h3>
+          <p class="card-sub" style="margin:0;">Multi-stage Alpine image, non-root user, healthcheck, Compose stack, and CVE scan.</p>
+        </div>
+        <div class="card">
+          <div class="badge violet" style="margin-bottom:8px;">€250 – €600 • 3–5 days</div>
+          <h3 class="card-title">GitHub Actions CI/CD Pipeline</h3>
+          <p class="card-sub" style="margin:0;">Automated tests, Trivy + Gitleaks gates, SHA-tagged builds, OIDC auth, and auto-deploy.</p>
+        </div>
+        <div class="card">
+          <div class="badge amber" style="margin-bottom:8px;">€400 – €1,200 • 5–7 days</div>
+          <h3 class="card-title">Azure / Cloud Terraform IaC</h3>
+          <p class="card-sub" style="margin:0;">EU/US landing zone, VNet/NSG, remote locked state, Key Vault, and budget alerts.</p>
+        </div>
+        <div class="card">
+          <div class="badge violet" style="margin-bottom:8px;">€350 – €1,000 • 3–7 days</div>
+          <h3 class="card-title">Kubernetes / Helm / ArgoCD</h3>
+          <p class="card-sub" style="margin:0;">CrashLoopBackOff/502 rescue, health probes, HPA autoscaling, Helm charts, and GitOps sync.</p>
+        </div>
+        <div class="card">
+          <div class="badge green" style="margin-bottom:8px;">€300 – €800 / mo</div>
+          <h3 class="card-title">Part-Time DevOps Retainer</h3>
+          <p class="card-sub" style="margin:0;">5–10 hrs/week: monitoring, Grafana alerts, SSL/backups, CI/CD upkeep, and troubleshooting.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-section">
+      <h2>Target Official Certifications</h2>
+      <div class="pf-stack">
+        <span class="badge">Microsoft Azure Fundamentals (AZ-900)</span>
+        <span class="badge violet">HashiCorp Terraform Associate</span>
+        <span class="badge green">Azure Administrator (AZ-104)</span>
+        <span class="badge amber">CNCF Kubernetes Administrator (CKA)</span>
+      </div>
+    </section>
+
+    <footer class="pf-foot">
+      <span>© 2026 Allauddin Raza • DevOps &amp; Cloud Engineering</span>
+      <span>Built with HTML/CSS/JS • Docker • Trivy • GitHub Actions CI/CD</span>
+    </footer>
+  </div>
+</body>
+</html>

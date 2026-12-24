@@ -24,6 +24,8 @@ jobs:
       - name: Verify required site files exist
         run: |
           test -f index.html
+          test -f portfolio.html
+          test -f manifest.json
           test -f styles.css
           test -f js/app.js
           test -f js/terminal.js

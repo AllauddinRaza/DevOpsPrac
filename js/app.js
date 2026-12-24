@@ -72,6 +72,9 @@
   let mockInterval = null;
   let activeDeliveryTpl = "sow";
   let tourIdx = 0;
+  let activeSysNode = "cloudflare";
+  let finopsState = { nodes: 2, tier: "b1s", storageGb: 50, db: false, env: "dev" };
+  let dualClockHandle = null;
   let termHistory = [];
   let termHistIdx = -1;
   let terminalLines = [
@@ -243,6 +246,8 @@
     document.getElementById("pageSub").textContent = pageMeta[view][1];
     document.getElementById("sidebar").classList.remove("open");
     if (view !== "arena" && mockInterval) { clearInterval(mockInterval); mockInterval = null; }
+    if (view !== "arena" && window.speechSynthesis) { window.speechSynthesis.cancel(); }
+    if (view !== "dashboard" && dualClockHandle) { clearInterval(dualClockHandle); dualClockHandle = null; }
     window.scrollTo({ top: 0, behavior: "instant" });
     renderView(view);
   }
@@ -296,7 +301,13 @@
               <button class="btn primary" data-open-day="${nextDay.day}">Open Day ${nextDay.day} Lesson</button>
               <button class="btn ghost" data-goto="labs">$_ Open Practice Terminal</button>
               <button class="btn" id="dashTutorialBtn">? Start Tutorial</button>
+              <a class="btn" href="portfolio.html" target="_blank" rel="noopener">↗ Public Portfolio</a>
               <button class="btn" id="dashAskBtn">✦ Ask Roman Urdu Mentor</button>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:12px;font-family:var(--font-mono);">
+              <span class="badge amber">⏳ ${84 - done} Days Left to Portugal-Ready</span>
+              <span class="badge" id="dualClockLisbon">🇵🇹 Lisbon: --:--</span>
+              <span class="badge green" id="dualClockPkt">🇵🇰 Pakistan: --:--</span>
             </div>
           </div>
           <div class="progress-ring" style="--pct:${pct}%">
@@ -389,6 +400,16 @@ cv.${esc(dom)}        → EU/Portugal Resume Link</div>
     document.getElementById("dashOpenReadmeBtn").onclick = () => switchView("settings");
     document.getElementById("dashTutorialBtn").onclick = () => startTour(0);
     document.getElementById("dashAskBtn").onclick = openDrawer;
+    function updateDualClocks() {
+      const now = new Date();
+      const lEl = document.getElementById("dualClockLisbon");
+      const pEl = document.getElementById("dualClockPkt");
+      if (lEl) lEl.textContent = "🇵🇹 Lisbon: " + now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Lisbon" });
+      if (pEl) pEl.textContent = "🇵🇰 PKT: " + now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Karachi" });
+    }
+    updateDualClocks();
+    if (dualClockHandle) clearInterval(dualClockHandle);
+    dualClockHandle = setInterval(updateDualClocks, 1000);
     document.getElementById("dashQuickAskForm").onsubmit = (e) => {
       e.preventDefault();
       const val = document.getElementById("dashQuickAskInput").value.trim();
@@ -1217,6 +1238,8 @@ docker compose up -d --build
         <button class="tab-btn ${studioTab === "gha" ? "active" : ""}" data-st-tab="gha">▶ GitHub Actions Live Runner</button>
         <button class="tab-btn ${studioTab === "azure" ? "active" : ""}" data-st-tab="azure">☁ Azure Portal Simulator (${(state.azureResources || []).length})</button>
         <button class="tab-btn ${studioTab === "ubuntu" ? "active" : ""}" data-st-tab="ubuntu">🐧 Ubuntu 24.04 Live Setup</button>
+        <button class="tab-btn ${studioTab === "sysdesign" ? "active" : ""}" data-st-tab="sysdesign">🏗 System Design Flow</button>
+        <button class="tab-btn ${studioTab === "finops" ? "active" : ""}" data-st-tab="finops">💰 FinOps Cost Calc</button>
       </div>
       <div id="studioBody"></div>`;
 
@@ -1226,7 +1249,114 @@ docker compose up -d --build
 
     if (studioTab === "gha") renderGhaRunner();
     else if (studioTab === "azure") renderAzurePortal();
-    else renderUbuntuPanel();
+    else if (studioTab === "ubuntu") renderUbuntuPanel();
+    else if (studioTab === "sysdesign") renderSystemDesign();
+    else renderFinOpsCalc();
+  }
+
+  function renderSystemDesign() {
+    const nodes = [
+      { id: "user", label: "Users (EU)", role: "Browsers/mobile apps sending HTTPS requests across Portugal & Europe.", fails: "Slow TLS handshake, bad DNS cache, ISP timeouts.", cmd: "dig devops.qzz.io" },
+      { id: "cloudflare", label: "Cloudflare Edge", role: "Anycast DNS, Universal SSL/TLS, CDN caching, DDoS & WAF protection.", fails: "Wrong NS delegation, expired SSL mode mismatch (525/526).", cmd: "dig ns devops.qzz.io" },
+      { id: "ingress", label: "Nginx / Ingress", role: "Reverse proxy & TLS termination routing hostnames to backend Services.", fails: "502 Bad Gateway (upstream down/wrong port), 504 Timeout.", cmd: "systemctl status nginx" },
+      { id: "k8s", label: "K8s API Pods", role: "Stateless replicas (2+ HA) with readiness/liveness probes & HPA autoscaling.", fails: "CrashLoopBackOff, OOMKilled (Exit 137), missing Secret.", cmd: "kubectl get pods" },
+      { id: "db", label: "Managed DB + Redis", role: "Private-subnet PostgreSQL (backups + read replica) + Redis hot cache.", fails: "Connection pool exhausted, disk 92%+ full, wrong firewall SG/NSG.", cmd: "df -h" },
+      { id: "obs", label: "Prom + Grafana + Loki", role: "Metrics, dashboards, centralized GDPR-safe JSON logs, SLO alerts.", fails: "Alert fatigue, scrape target down, missing runbook links.", cmd: "cat logs/access.log | grep 502 | awk '{print $1}' | sort | uniq -c | sort -rn" }
+    ];
+    const cur = nodes.find((n) => n.id === activeSysNode) || nodes[0];
+    document.getElementById("studioBody").innerHTML = `
+      <div class="stack">
+        <div class="card" style="border-color:var(--border-strong);">
+          <h3 class="card-title">🏗 Interactive EU Production Request Flow</h3>
+          <p class="card-sub">Kisi bhi box pe click karo — us layer ka role, common production outage, aur exact debug command foran dekho!</p>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px;border-radius:12px;background:#070b14;border:1px solid var(--border);">
+            ${nodes.map((n, i) => `
+              <button class="btn sm ${n.id === cur.id ? "primary" : "ghost"}" data-sys-node="${n.id}">${esc(n.label)}</button>
+              ${i < nodes.length - 1 ? `<span style="color:var(--green);font-weight:800;">→</span>` : ""}`).join("")}
+          </div>
+        </div>
+        <div class="card">
+          <span class="badge green" style="margin-bottom:8px;">Selected Layer</span>
+          <h3 class="card-title" style="font-size:19px;">${esc(cur.label)}</h3>
+          <p style="font-size:13.5px;line-height:1.6;margin:6px 0 12px;"><strong>Role:</strong> ${esc(cur.role)}</p>
+          <div style="padding:11px 13px;border-radius:9px;background:var(--red-soft);color:var(--red);font-size:13px;margin-bottom:12px;">
+            <strong>Common Outages:</strong> ${esc(cur.fails)}
+          </div>
+          <div class="code-box" style="margin-bottom:10px;">${esc(cur.cmd)}</div>
+          <button class="btn sm primary" id="sysRunCmdBtn">$_ Run Debug Command in Terminal</button>
+        </div>
+      </div>`;
+    document.querySelectorAll("[data-sys-node]").forEach((b) => {
+      b.onclick = () => { activeSysNode = b.dataset.sysNode; renderSystemDesign(); };
+    });
+    document.getElementById("sysRunCmdBtn").onclick = () => {
+      labsTab = "terminal";
+      terminalLines.push({ text: `devops@hub:${window.DevOpsTerminal.getCwdShort()}$ ${cur.cmd}`, cls: "t-cmd" });
+      window.DevOpsTerminal.runCommand(cur.cmd).forEach((r) => terminalLines.push(r));
+      switchView("labs");
+    };
+  }
+
+  function renderFinOpsCalc() {
+    const tierRates = { b1s: { label: "Free / B1s (1 vCPU, 1GB)", eur: 9 }, small: { label: "Small (2 vCPU, 4GB)", eur: 32 }, med: { label: "Medium (4 vCPU, 8GB)", eur: 68 } };
+    const f = finopsState;
+    const compute = f.nodes * tierRates[f.tier].eur;
+    const storage = Math.round(f.storageGb * 0.09);
+    const dbCost = f.db ? (f.env === "prod" ? 55 : 18) : 0;
+    const lbCost = f.env === "prod" ? 18 : 0;
+    const total = compute + storage + dbCost + lbCost;
+    const savedAuto = f.env === "dev" ? Math.round(compute * 0.55) : Math.round(total * 0.25);
+
+    document.getElementById("studioBody").innerHTML = `
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">💰 EU Cloud FinOps Estimator (West Europe)</h3>
+          <p class="card-sub">Rough monthly EUR tier estimates for interviews &amp; freelance quotes (verify exact live pricing on Azure/AWS calculators!).</p>
+          <div class="stack" style="gap:12px;">
+            <div>
+              <label style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;"><span>VM / K8s Node Count</span><strong>${f.nodes}</strong></label>
+              <input type="range" id="foNodes" min="1" max="8" value="${f.nodes}" style="width:100%;" />
+            </div>
+            <div>
+              <label style="display:block;font-size:12.5px;margin-bottom:4px;">Instance Tier</label>
+              <select id="foTier" style="width:100%;">
+                ${Object.entries(tierRates).map(([k, v]) => `<option value="${k}" ${f.tier === k ? "selected" : ""}>${v.label} (~€${v.eur}/mo)</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;"><span>Storage (GB)</span><strong>${f.storageGb} GB</strong></label>
+              <input type="range" id="foStorage" min="10" max="500" step="10" value="${f.storageGb}" style="width:100%;" />
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="foDb" ${f.db ? "checked" : ""} /> Managed Postgres DB</label>
+              <select id="foEnv">
+                <option value="dev" ${f.env === "dev" ? "selected" : ""}>Dev / Staging</option>
+                <option value="prod" ${f.env === "prod" ? "selected" : ""}>Prod (Multi-AZ LB)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Estimated Monthly Breakdown</h3>
+          <div style="font-size:38px;font-weight:800;font-family:var(--font-mono);color:var(--cyan);margin:6px 0;">~€${total}<span style="font-size:14px;color:var(--text-dim);"> / month</span></div>
+          <div style="font-size:12.5px;color:var(--green);margin-bottom:14px;">💡 Optimization potential: save ~€${savedAuto}/mo!</div>
+          <div class="mission-step"><span>•</span><span>Compute (${f.nodes}x): <strong>€${compute}</strong></span></div>
+          <div class="mission-step"><span>•</span><span>Storage (${f.storageGb}GB): <strong>€${storage}</strong></span></div>
+          <div class="mission-step"><span>•</span><span>Managed DB: <strong>€${dbCost}</strong> | LB/HA: <strong>€${lbCost}</strong></span></div>
+          <div class="msg-tip" style="margin-top:12px;">
+            <strong>4 EU Cost-Cutting Answers for Interviews:</strong><br/>
+            1) Auto-stop dev VMs nights/weekends (~55% saved)<br/>
+            2) Right-size pods using actual CPU/RAM metrics<br/>
+            3) Reserved/Savings Plans for steady prod<br/>
+            4) Lifecycle policies to move old logs to Archive/Cool tier
+          </div>
+        </div>
+      </div>`;
+    document.getElementById("foNodes").oninput = (e) => { f.nodes = Number(e.target.value); renderFinOpsCalc(); };
+    document.getElementById("foTier").onchange = (e) => { f.tier = e.target.value; renderFinOpsCalc(); };
+    document.getElementById("foStorage").oninput = (e) => { f.storageGb = Number(e.target.value); renderFinOpsCalc(); };
+    document.getElementById("foDb").onchange = (e) => { f.db = e.target.checked; renderFinOpsCalc(); };
+    document.getElementById("foEnv").onchange = (e) => { f.env = e.target.value; renderFinOpsCalc(); };
   }
 
   function renderGhaRunner() {
@@ -1703,6 +1833,7 @@ GitHub Repo -> Code -> Codespaces -> New Codespace</div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
             <button class="btn ghost" id="mockRevealBtn">${mockRevealed ? "Hide Model Answer" : "Reveal Model Answer"}</button>
+            <button class="btn sm" id="mockSpeakBtn">🔊 Listen (English)</button>
             <button class="btn sm success" id="mockConfidentBtn">✓ Confident (+15 XP)</button>
             <button class="btn sm danger" id="mockPracticeBtn">↻ Needs Practice</button>
             <button class="btn sm" id="mockPrevBtn" style="margin-left:auto;">← Prev</button>
@@ -1766,6 +1897,16 @@ GitHub Repo -> Code -> Codespaces -> New Codespace</div>
       renderMockInterview();
     };
     document.getElementById("mockRevealBtn").onclick = () => { mockRevealed = !mockRevealed; renderMockInterview(); };
+    document.getElementById("mockSpeakBtn").onclick = () => {
+      if (!("speechSynthesis" in window)) { toast("Browser speech not supported."); return; }
+      window.speechSynthesis.cancel();
+      const text = mockRevealed ? m.englishAnswer : m.question;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = 0.96;
+      window.speechSynthesis.speak(utter);
+      toast(mockRevealed ? "Reading English model answer..." : "Reading interview question...");
+    };
     document.getElementById("mockConfidentBtn").onclick = () => {
       state.mockRatings = state.mockRatings || {};
       const wasNew = state.mockRatings[m.id] !== "confident";

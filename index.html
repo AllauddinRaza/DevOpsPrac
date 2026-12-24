@@ -8,6 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0ea5e9" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -102,6 +105,10 @@
         <button class="nav-item" data-view="settings">
           <span class="nav-ico">⚙</span><span>Settings &amp; Backup</span>
         </button>
+        <a class="nav-item" href="portfolio.html" target="_blank" rel="noopener">
+          <span class="nav-ico">↗</span><span>Public Portfolio</span>
+          <span class="nav-pill green">LIVE</span>
+        </a>
       </nav>
 
       <div class="sidebar-card">
@@ -211,5 +218,10 @@
   <script src="data/curriculum.js"></script>
   <script src="js/terminal.js"></script>
   <script src="js/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
 </body>
 </html>

@@ -6,7 +6,7 @@ RUN rm -f /etc/nginx/conf.d/default.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Copy static site assets
-COPY index.html styles.css /usr/share/nginx/html/
+COPY index.html portfolio.html styles.css manifest.json sw.js icon.svg /usr/share/nginx/html/
 COPY data/ /usr/share/nginx/html/data/
 COPY js/ /usr/share/nginx/html/js/
 
